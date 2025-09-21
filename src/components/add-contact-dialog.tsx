@@ -28,6 +28,18 @@ import { addContact } from '@/app/actions';
 import type { AddContactState } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer';
+
 
 const ContactSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -49,13 +61,14 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
       email: '',
       phone: '',
     },
+    mode: 'onChange',
   });
 
   useEffect(() => {
     if (formState.message) {
       if (formState.errors) {
         toast({
-          title: 'Error',
+          title: 'Error adding contact',
           description: formState.message,
           variant: 'destructive',
         });
@@ -65,7 +78,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
         if (formState.errors.phone) form.setError('phone', { message: formState.errors.phone[0] });
       } else {
         toast({
-          title: 'Success',
+          title: 'Success!',
           description: formState.message,
         });
         setOpen(false);
@@ -81,14 +94,20 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     });
     
     startTransition(async () => {
-      const state = await addContact(formState, formData);
+      const state = await addContact({ message: '' }, formData);
       setFormState(state);
     });
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-4">
+        <DialogHeader className="px-0 text-left">
+          <DialogTitle>Add New Contact</DialogTitle>
+          <DialogDescription>
+            Enter the details below to add a new contact to your book.
+          </DialogDescription>
+        </DialogHeader>
         <FormField
           control={form.control}
           name="name"
@@ -128,13 +147,13 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
             </FormItem>
           )}
         />
-        <DialogFooter>
+        <DialogFooter className="pt-4 px-0">
           <DialogClose asChild>
             <Button type="button" variant="outline">
               Cancel
             </Button>
           </DialogClose>
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending || !form.formState.isValid}>
             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Contact
           </Button>
@@ -144,19 +163,26 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   );
 }
 
+
 export function AddContactDialog({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerTrigger asChild>{children}</DrawerTrigger>
+        <DrawerContent>
+          <AddContactForm setOpen={setOpen} />
+        </DrawerContent>
+      </Drawer>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Add New Contact</DialogTitle>
-          <DialogDescription>
-            Enter the details below to add a new contact to your book.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-[425px] p-0">
         <AddContactForm setOpen={setOpen} />
       </DialogContent>
     </Dialog>
