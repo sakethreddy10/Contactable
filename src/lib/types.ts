@@ -1,3 +1,5 @@
+import type { ObjectId } from 'mongodb';
+
 export type Contact = {
   id: string;
   name: string;
@@ -6,11 +8,15 @@ export type Contact = {
   avatar: string;
 };
 
+export type ContactFromDb = Omit<Contact, 'id'> & {
+  _id: ObjectId;
+}
+
 export type AddContactState = {
   message: string;
   errors?: {
     name?: string[];
-    email?: string[];
+    email?:string[];
     phone?: string[];
   };
 };
