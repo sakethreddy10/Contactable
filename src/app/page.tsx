@@ -11,9 +11,14 @@ export default function Home({
   searchParams?: { page?: string };
 }) {
   return (
-    <Suspense fallback={<Loading />}>
-      <ContactPage searchParams={searchParams} />
-    </Suspense>
+    <div className="flex flex-col min-h-screen bg-background">
+      <Header />
+      <main className="flex-1 container mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <Suspense fallback={<Loading />}>
+          <ContactPage searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
 
@@ -26,12 +31,9 @@ async function ContactPage({
   const { contacts, totalPages } = await getContacts({ page: currentPage, limit: 8 });
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <Header />
-      <main className="flex-1 container mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <ContactList contacts={contacts} />
-        <Pagination currentPage={currentPage} totalPages={totalPages} />
-      </main>
-    </div>
+    <>
+      <ContactList contacts={contacts} />
+      <Pagination currentPage={currentPage} totalPages={totalPages} />
+    </>
   );
 }
