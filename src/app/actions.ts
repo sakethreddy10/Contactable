@@ -3,7 +3,6 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { addContact as dbAddContact, deleteContact as dbDeleteContact } from '@/lib/data';
-import { enhanceContactInfo, EnhanceContactInfoInput } from '@/ai/flows/enhance-contact-info';
 import type { AddContactState } from '@/lib/types';
 
 const ContactSchema = z.object({
@@ -46,15 +45,5 @@ export async function deleteContact(id: string) {
   } catch (error) {
     console.error(error);
     // In a real app, you'd return an error to the client
-  }
-}
-
-export async function enhanceContact(input: EnhanceContactInfoInput) {
-  try {
-    const enhancedData = await enhanceContactInfo(input);
-    return enhancedData;
-  } catch (error) {
-    console.error('Error enhancing contact:', error);
-    return null;
   }
 }

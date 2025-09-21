@@ -6,12 +6,6 @@ export type Contact = {
   avatar: string;
 };
 
-export type EnhancedInfo = {
-  jobTitle: string;
-  companyName: string;
-  interests: string;
-};
-
 export type AddContactState = {
   message: string;
   errors?: {
