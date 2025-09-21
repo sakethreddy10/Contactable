@@ -49,6 +49,8 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     },
   });
 
+  const { control } = form;
+
   const [formState, formAction] = useFormState(addContact, {
     message: '',
   });
@@ -74,7 +76,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
       setIsPending(false);
     }
   }, [formState, toast, form, setOpen]);
-  
+
   const onSubmit = (data: ContactFormValues) => {
     setIsPending(true);
     const formData = new FormData();
@@ -88,7 +90,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
-          control={form.control}
+          control={control}
           name="name"
           render={({ field }) => (
             <FormItem>
@@ -101,7 +103,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           )}
         />
         <FormField
-          control={form.control}
+          control={control}
           name="email"
           render={({ field }) => (
             <FormItem>
@@ -114,7 +116,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           )}
         />
         <FormField
-          control={form.control}
+          control={control}
           name="phone"
           render={({ field }) => (
             <FormItem>
@@ -142,10 +144,9 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   );
 }
 
-
 export function AddContactDialog({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
