@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useForm, useFormState } from 'react-hook-form';
+import { useEffect, useState, useTransition } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -37,18 +37,10 @@ const ContactSchema = z.object({
 
 type ContactFormValues = z.infer<typeof ContactSchema>;
 
-// This is the new component that will handle the form state and actions
 function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   const { toast } = useToast();
-  
-  // Encapsulate the form and action state within this component.
-  // The 'useFormState' hook needs to be used in a component that is a child of the <form> element in the Server-Action-world.
-  // A simple way to do this is to wrap the form and the hook logic in its own component.
-  const [formState, formAction] = useFormState(addContact, {
-    message: '',
-  });
-
-  const [isPending, setIsPending] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [formState, setFormState] = useState<AddContactState>({ message: '' });
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(ContactSchema),
@@ -67,6 +59,10 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           description: formState.message,
           variant: 'destructive',
         });
+        // Set errors on the form fields
+        if (formState.errors.name) form.setError('name', { message: formState.errors.name[0] });
+        if (formState.errors.email) form.setError('email', { message: formState.errors.email[0] });
+        if (formState.errors.phone) form.setError('phone', { message: formState.errors.phone[0] });
       } else {
         toast({
           title: 'Success',
@@ -75,23 +71,23 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
         setOpen(false);
         form.reset();
       }
-      setIsPending(false);
     }
   }, [formState, toast, form, setOpen]);
-  
+
   const onSubmit = (data: ContactFormValues) => {
-    setIsPending(true);
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
       formData.append(key, value);
     });
-    formAction(formData);
+    
+    startTransition(async () => {
+      const state = await addContact(formState, formData);
+      setFormState(state);
+    });
   };
-  
 
   return (
     <Form {...form}>
-       {/* By passing the formAction to the <form> element, we are telling React to use our server action */}
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
@@ -161,7 +157,6 @@ export function AddContactDialog({ children }: { children: React.ReactNode }) {
             Enter the details below to add a new contact to your book.
           </DialogDescription>
         </DialogHeader>
-        {/* We render the form component here, this ensures the form state is managed correctly */}
         <AddContactForm setOpen={setOpen} />
       </DialogContent>
     </Dialog>
