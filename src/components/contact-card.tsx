@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trash2, Mail, Phone, Loader2 } from 'lucide-react';
+import { Trash2, Mail, Phone, Loader2, Pencil } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Contact } from '@/lib/types';
 import { deleteContact } from '@/app/actions';
@@ -55,11 +55,11 @@ export function ContactCard({
 
   return (
     <Card
-      className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg animate-in fade-in-0 zoom-in-95"
+      className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary/20 animate-in fade-in-0 zoom-in-95 border-border/60 hover:border-primary/40"
       style={style}
     >
       <CardHeader className="flex flex-col items-center text-center p-6 bg-card">
-        <Avatar className="h-24 w-24 border-4 border-background ring-2 ring-muted mb-4">
+        <Avatar className="h-24 w-24 mb-4 ring-2 ring-offset-4 ring-offset-background ring-primary/50">
           {placeholder && (
             <AvatarImage
               src={placeholder.imageUrl}
@@ -67,14 +67,14 @@ export function ContactCard({
               data-ai-hint={placeholder.imageHint}
             />
           )}
-          <AvatarFallback>
+          <AvatarFallback className="text-2xl">
             {contact.name
               .split(' ')
               .map((n) => n[0])
               .join('')}
           </AvatarFallback>
         </Avatar>
-        <CardTitle className="font-headline text-xl">{contact.name}</CardTitle>
+        <CardTitle className="text-xl">{contact.name}</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 p-6 pt-0 text-sm">
         <div className="space-y-3">
@@ -93,12 +93,13 @@ export function ContactCard({
           </div>
         </div>
       </CardContent>
-      <CardFooter className="p-3 bg-muted/50 border-t flex gap-2">
+      <CardFooter className="p-3 bg-secondary/50 border-t flex gap-2">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
-              variant="destructive"
-              className="w-full"
+              variant="outline"
+              size="sm"
+              className="w-full border-destructive/50 text-destructive hover:bg-destructive hover:text-destructive-foreground"
               disabled={isDeleting}
             >
               {isDeleting ? (
@@ -119,7 +120,7 @@ export function ContactCard({
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete}>
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
                 Continue
               </AlertDialogAction>
             </AlertDialogFooter>
