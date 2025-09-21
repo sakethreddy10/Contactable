@@ -10,24 +10,21 @@ export default function Home({
 }: {
   searchParams?: { page?: string };
 }) {
+  const currentPage = Number(searchParams?.page) || 1;
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
       <main className="flex-1 container mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <Suspense fallback={<Loading />}>
-          <ContactPage searchParams={searchParams} />
+          <ContactPage currentPage={currentPage} />
         </Suspense>
       </main>
     </div>
   );
 }
 
-async function ContactPage({
-  searchParams,
-}: {
-  searchParams?: { page?: string };
-}) {
-  const currentPage = Number(searchParams?.page) || 1;
+async function ContactPage({ currentPage }: { currentPage: number }) {
   const { contacts, totalPages } = await getContacts({ page: currentPage, limit: 8 });
 
   return (
