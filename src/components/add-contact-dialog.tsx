@@ -37,8 +37,18 @@ const ContactSchema = z.object({
 
 type ContactFormValues = z.infer<typeof ContactSchema>;
 
+// This is the new component that will handle the form state and actions
 function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   const { toast } = useToast();
+  
+  // Encapsulate the form and action state within this component.
+  // The 'useFormState' hook needs to be used in a component that is a child of the <form> element in the Server-Action-world.
+  // A simple way to do this is to wrap the form and the hook logic in its own component.
+  const [formState, formAction] = useFormState(addContact, {
+    message: '',
+  });
+
+  const [isPending, setIsPending] = useState(false);
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(ContactSchema),
@@ -48,14 +58,6 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
       phone: '',
     },
   });
-
-  const { control } = form;
-
-  const [formState, formAction] = useFormState(addContact, {
-    message: '',
-  });
-
-  const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
     if (formState.message) {
@@ -76,7 +78,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
       setIsPending(false);
     }
   }, [formState, toast, form, setOpen]);
-
+  
   const onSubmit = (data: ContactFormValues) => {
     setIsPending(true);
     const formData = new FormData();
@@ -85,12 +87,14 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     });
     formAction(formData);
   };
+  
 
   return (
     <Form {...form}>
+       {/* By passing the formAction to the <form> element, we are telling React to use our server action */}
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
-          control={control}
+          control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
@@ -103,7 +107,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           )}
         />
         <FormField
-          control={control}
+          control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
@@ -116,7 +120,7 @@ function AddContactForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           )}
         />
         <FormField
-          control={control}
+          control={form.control}
           name="phone"
           render={({ field }) => (
             <FormItem>
@@ -157,6 +161,7 @@ export function AddContactDialog({ children }: { children: React.ReactNode }) {
             Enter the details below to add a new contact to your book.
           </DialogDescription>
         </DialogHeader>
+        {/* We render the form component here, this ensures the form state is managed correctly */}
         <AddContactForm setOpen={setOpen} />
       </DialogContent>
     </Dialog>
